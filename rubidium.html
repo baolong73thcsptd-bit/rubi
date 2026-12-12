@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Số 37 • Rubidium (Rb) 3D | Khám Phá Nguyên Tố Hóa Học</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải thư viện Three.js r128 qua CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tải Font Google: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            bg: '#07050c',
+                            card: '#0f0b1a',
+                            border: '#251b3d'
+                        },
+                        rb: {
+                            rose: '#f43f5e',
+                            crimson: '#e11d48',
+                            purple: '#c084fc',
+                            amber: '#fbbf24'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07050c;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        /* Thẻ kính mờ phòng thí nghiệm công nghệ cao */
+        .lab-panel {
+            background: rgba(15, 11, 26, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(244, 63, 94, 0.22);
+            box-shadow: 0 12px 40px -8px rgba(0, 0, 0, 0.75);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .lab-panel:hover {
+            border-color: rgba(244, 63, 94, 0.45);
+        }
+        /* Con số 37 phát sáng quang phổ 780 nm */
+        .num-37-glow {
+            background: linear-gradient(135deg, #ffffff 0%, #fda4af 35%, #f43f5e 70%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 32px rgba(244, 63, 94, 0.5));
+        }
+        /* Thẻ nguyên tố chuẩn IUPAC */
+        .iupac-tile {
+            background: radial-gradient(circle at 20% 20%, rgba(244, 63, 94, 0.28), rgba(7, 5, 12, 0.96));
+            box-shadow: 0 0 40px rgba(244, 63, 94, 0.25), inset 0 0 22px rgba(192, 132, 252, 0.14);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .iupac-tile:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 0 60px rgba(244, 63, 94, 0.45), inset 0 0 28px rgba(192, 132, 252, 0.22);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        #atom-3d-stage {
+            cursor: grab;
+            touch-action: none;
+        }
+        #atom-3d-stage:active {
+            cursor: grabbing;
+        }
+        /* Dải quang phổ vạch phát xạ 780 nm & 795 nm */
+        .spectrum-bar {
+            background: linear-gradient(90deg,
+                #06040a 0%, #06040a 14%,
+                #3b82f6 15.2%, #06040a 16.5%,
+                #06040a 67%,
+                #f43f5e 68.5%, #fda4af 69.5%, #06040a 71%,
+                #06040a 84%,
+                #e11d48 86%, #fb7185 88%, #06040a 89.2%,
+                #be123c 90.5%, #f43f5e 92%, #06040a 93.5%,
+                #06040a 100%
+            );
+        }
+        input[type="range"] {
+            accent-color: #f43f5e;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rb-rose selection:text-white">
+
+    <!-- Thanh điều hướng cố định -->
+    <header class="sticky top-0 z-50 lab-panel border-x-0 border-t-0 border-b border-rb-rose/25 rounded-none">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center space-x-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rb-rose to-rb-crimson flex items-center justify-center font-mono font-black text-white shadow-lg shadow-rb-rose/35 group-hover:scale-105 transition-transform">
+                    37
+                </div>
+                <div>
+                    <span class="font-extrabold text-lg tracking-tight text-white">RUBIDIUM</span>
+                    <span class="ml-1.5 text-xs font-mono px-2 py-0.5 rounded-md bg-rb-rose/20 text-rose-300 border border-rb-rose/35">3D WebGL</span>
+                </div>
+            </a>
+
+            <!-- Menu Desktop -->
+            <nav class="hidden lg:flex items-center space-x-7 text-sm font-medium text-slate-300">
+                <a href="#hero-3d" class="hover:text-rb-rose transition-colors">Mô hình 3D</a>
+                <a href="#periodic-neighbors" class="hover:text-rb-rose transition-colors">Bảng tuần hoàn</a>
+                <a href="#virtual-lab" class="hover:text-rb-rose transition-colors">Thí nghiệm ảo</a>
+                <a href="#specs-apps" class="hover:text-rb-rose transition-colors">Thông số & Ứng dụng</a>
+                <a href="#quiz-section" class="px-4 py-2 rounded-xl bg-rb-rose/20 border border-rb-rose/50 text-rose-200 hover:bg-rb-rose hover:text-white transition-all font-semibold">
+                    Mini-Quiz 37
+                </a>
+            </nav>
+
+            <!-- Nút Menu Mobile -->
+            <button id="btn-mobile-menu" aria-label="Mở thực đơn" class="lg:hidden p-2.5 rounded-xl text-slate-200 hover:bg-rb-rose/20 border border-white/10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Dropdown Menu Mobile -->
+        <div id="mobile-dropdown" class="hidden lg:hidden px-4 pt-2 pb-4 space-y-1.5 bg-lab-bg/95 border-t border-rb-rose/20">
+            <a href="#hero-3d" class="block px-3 py-2.5 rounded-xl text-slate-200 hover:bg-rb-rose/20">Mô hình nguyên tử 3D</a>
+            <a href="#periodic-neighbors" class="block px-3 py-2.5 rounded-xl text-slate-200 hover:bg-rb-rose/20">Bảng tuần hoàn lân cận</a>
+            <a href="#virtual-lab" class="block px-3 py-2.5 rounded-xl text-slate-200 hover:bg-rb-rose/20">Phòng thí nghiệm ảo</a>
+            <a href="#specs-apps" class="block px-3 py-2.5 rounded-xl text-slate-200 hover:bg-rb-rose/20">Thông số & Ứng dụng</a>
+            <a href="#quiz-section" class="block px-3 py-2.5 rounded-xl text-rose-300 font-semibold hover:bg-rb-rose/20">Mini-Quiz 37</a>
+        </div>
+    </header>
+
+    <!-- 1. HERO & SÂN KHẤU MÔ HÌNH NGUYÊN TỬ 3D TƯƠNG TÁC (THREE.JS WEBGL) -->
+    <section id="hero-3d" class="relative pt-8 pb-16 lg:py-16 overflow-hidden">
+        <!-- Quầng ánh sáng quang phổ nền -->
+        <div class="absolute -top-24 left-1/3 w-[500px] h-[500px] bg-rb-rose/15 rounded-full blur-[150px] pointer-events-none"></div>
+        <div class="absolute bottom-0 right-10 w-[400px] h-[400px] bg-rb-purple/15 rounded-full blur-[140px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Cột Trái (5 cột): Số 37 khổng lồ, Thẻ IUPAC & 3 Thẻ Giải Mã Số 37 -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-rb-rose/15 border border-rb-rose/40 text-rose-300 text-xs font-mono uppercase tracking-wider">
+                        <span class="w-2 h-2 rounded-full bg-rb-rose animate-ping"></span>
+                        <span>Quang phổ 780.0 nm • Rubidus (Đỏ sẫm)</span>
+                    </div>
+
+                    <!-- Tiêu đề Số 37 + Thẻ Nguyên Tố Chuẩn IUPAC -->
+                    <div class="flex flex-wrap items-center gap-5 sm:gap-6">
+                        <div class="select-none">
+                            <div class="text-xs font-mono uppercase tracking-widest text-rose-300 mb-0.5">Số hiệu nguyên tử</div>
+                            <h1 class="font-mono font-black text-7xl sm:text-8xl leading-none tracking-tighter num-37-glow">
+                                37
+                            </h1>
+                            <div class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-2">
+                                RUBIDIUM <span class="text-rb-rose">(Rb)</span>
+                            </div>
+                        </div>
+
+                        <!-- Ô Nguyên Tố Chuẩn IUPAC -->
+                        <div class="iupac-tile w-40 sm:w-44 h-48 rounded-2xl border-2 border-rb-rose/70 p-3.5 flex flex-col justify-between select-none">
+                            <div class="flex justify-between items-start font-mono">
+                                <span class="text-2xl font-extrabold text-rb-rose">37</span>
+                                <div class="text-right text-[10px] leading-tight text-slate-300">
+                                    <div>2</div>
+                                    <div>8</div>
+                                    <div>18</div>
+                                    <div>8</div>
+                                    <div class="text-amber-300 font-bold">1</div>
+                                </div>
+                            </div>
+                            <div class="my-auto">
+                                <div class="text-4xl font-black tracking-tight text-white">Rb</div>
+                                <div class="text-xs font-bold text-rose-300 mt-0.5">Rubidium</div>
+                                <div class="text-[11px] font-mono text-purple-300 mt-0.5">[Kr] 5s¹</div>
+                            </div>
+                            <div class="flex justify-between items-center font-mono text-[11px] text-slate-200 border-t border-rb-rose/30 pt-1.5">
+                                <span class="font-semibold">85.4678</span>
+                                <span class="px-1.5 py-0.5 rounded bg-rb-rose/25 text-rose-200">Rắn</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Thẻ Giải Mã Ý Nghĩa Con Số 37 -->
+                    <div class="space-y-3 pt-1">
+                        <!-- Thẻ 1 -->
+                        <div class="lab-panel rounded-2xl p-4 flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-rb-rose/20 border border-rb-rose/45 flex items-center justify-center font-mono font-bold text-rb-rose text-xs shrink-0">
+                                37p⁺
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-white text-sm">37 Proton định danh hạt nhân</h2>
+                                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                    Hạt nhân chứa đúng <strong class="text-rose-300">37 proton</strong> (+37) kết tụ chặt cùng <strong class="text-slate-200">48 neutron</strong> (đồng vị bền phổ biến ⁸⁵Rb), tạo khối lượng nguyên tử <span class="font-mono text-rose-300">85.4678 u</span>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Thẻ 2 -->
+                        <div class="lab-panel rounded-2xl p-4 flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-rb-purple/20 border border-rb-purple/45 flex items-center justify-center font-mono font-bold text-rb-purple text-xs shrink-0">
+                                37e⁻
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-white text-sm">37 Electron chia 5 lớp vỏ (2 - 8 - 18 - 8 - 1)</h2>
+                                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                    36 electron đầu lấp đầy lớp vỏ khí hiếm Krypton (<span class="font-mono text-white">[Kr]</span>), chừa lại duy nhất <strong class="text-amber-300">electron thứ 37</strong> ở phân lớp ngoài cùng <span class="font-mono text-amber-300">5s¹</span>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Thẻ 3 -->
+                        <div class="lab-panel rounded-2xl p-4 flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center font-mono font-bold text-amber-300 text-xs shrink-0">
+                                5s¹
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-white text-sm">Electron thứ 37 quyết định tính kim loại kiềm cực mạnh</h2>
+                                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                    Bị 36 electron lõi chắn hiệu quả và nằm xa hạt nhân, electron thứ 37 dễ dàng tách ra (<span class="font-mono text-rose-300">I₁ = 403 kJ/mol</span>), khiến Rb bốc cháy trong không khí và nổ mạnh khi gặp nước.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột Phải (7 cột): Sân khấu Mô hình Nguyên tử 3D Three.js WebGL -->
+                <div class="lg:col-span-7 lab-panel rounded-3xl p-4 sm:p-6 flex flex-col justify-between border-rb-rose/35">
+                    <!-- Thanh trạng thái trên cùng sân khấu 3D -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rb-rose animate-pulse"></span>
+                            <span class="text-xs font-mono uppercase tracking-wider text-slate-200 font-semibold">
+                                Mô Hình Nguyên Tử 3D • Three.js WebGL
+                            </span>
+                        </div>
+                        <span id="stage-3d-status" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-rb-rose/20 text-rose-200 border border-rb-rose/35">
+                            Trạng thái: Nguyên tử trung hòa Rb (37e⁻)
+                        </span>
+                    </div>
+
+                    <!-- Khung chứa Canvas WebGL 3D -->
+                    <div id="atom-3d-stage" class="w-full h-[360px] sm:h-[440px] rounded-2xl bg-[#040308] border border-rb-rose/25 relative overflow-hidden">
+                        <canvas id="threeAtomCanvas"></canvas>
+
+                        <!-- Chú thích hạt 3D góc trên trái -->
+                        <div class="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none font-mono text-[11px]">
+                            <span class="px-2 py-1 rounded-lg bg-black/70 border border-rb-rose/40 text-rose-300 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-rb-rose"></span>37 Proton
+                            </span>
+                            <span class="px-2 py-1 rounded-lg bg-black/70 border border-slate-500/40 text-slate-300 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>48 Neutron
+                            </span>
+                            <span class="px-2 py-1 rounded-lg bg-black/70 border border-amber-400/40 text-amber-300 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span>e⁻ thứ 37 (5s¹)
+                            </span>
+                        </div>
+
+                        <!-- Hướng dẫn thao tác góc dưới trái -->
+                        <div class="absolute bottom-3 left-3 right-3 flex flex-wrap justify-between items-center gap-2 pointer-events-none font-mono text-[11px] text-slate-400">
+                            <span class="px-2.5 py-1 rounded-lg bg-black/65 border border-white/10">
+                                🖱️ Kéo để xoay 360° • Cuộn để thu phóng
+                            </span>
+                            <button onclick="reset3DCamera()" class="pointer-events-auto px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rb-rose text-white border border-white/15 transition-colors">
+                                Đặt lại góc nhìn
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bảng điều khiển tương tác 3D -->
+                    <div class="mt-4 space-y-3.5">
+                        <!-- Hàng 1: Nút chọn 5 lớp vỏ + Tất cả -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
+                                <span>Chọn lớp vỏ quỹ đạo 3D:</span>
+                                <span id="shell-3d-formula" class="text-rose-300 font-semibold">1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 5s¹</span>
+                            </div>
+                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="shell-3d-buttons">
+                                <button onclick="focus3DShell(-1)" id="btn-shell-all" class="shell-btn px-2.5 py-2 rounded-xl bg-rb-rose text-white font-mono text-xs font-bold shadow-md shadow-rb-rose/30 transition-all">
+                                    Tất cả (37e)
+                                </button>
+                                <button onclick="focus3DShell(0)" id="btn-shell-0" class="shell-btn px-2.5 py-2 rounded-xl bg-white/5 hover:bg-rb-rose/20 border border-white/10 text-slate-200 font-mono text-xs transition-all">
+                                    Lớp 1 (2e)
+                                </button>
+                                <button onclick="focus3DShell(1)" id="btn-shell-1" class="shell-btn px-2.5 py-2 rounded-xl bg-white/5 hover:bg-rb-rose/20 border border-white/10 text-slate-200 font-mono text-xs transition-all">
+                                    Lớp 2 (8e)
+                                </button>
+                                <button onclick="focus3DShell(2)" id="btn-shell-2" class="shell-btn px-2.5 py-2 rounded-xl bg-white/5 hover:bg-rb-rose/20 border border-white/10 text-slate-200 font-mono text-xs transition-all">
+                                    Lớp 3 (18e)
+                                </button>
+                                <button onclick="focus3DShell(3)" id="btn-shell-3" class="shell-btn px-2.5 py-2 rounded-xl bg-white/5 hover:bg-rb-rose/20 border border-white/10 text-slate-200 font-mono text-xs transition-all">
+                                    Lớp 4 (8e)
+                                </button>
+                                <button onclick="focus3DShell(4)" id="btn-shell-4" class="shell-btn px-2.5 py-2 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-amber-400/30 text-amber-300 font-mono text-xs font-semibold transition-all">
+                                    Lớp 5 (5s¹)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Thông tin lớp đang chọn -->
+                        <div id="shell-3d-info-box" class="p-3 rounded-xl bg-black/50 border border-white/10 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <span id="shell-3d-desc">Hiển thị toàn bộ 37 electron quay quanh hạt nhân trên 5 quỹ đạo nghiêng đa chiều.</span>
+                            <span id="shell-3d-count" class="font-mono text-rose-300 font-bold shrink-0">Tổng: 37e⁻</span>
+                        </div>
+
+                        <!-- Hàng 2: Nút Tách Electron thứ 37 (Ion hóa), Bật/Tắt quỹ đạo & Tốc độ quay -->
+                        <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button id="btn-ionize-37" onclick="toggleIonization3D()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-rb-rose hover:opacity-95 text-white font-semibold text-xs shadow-lg shadow-rb-rose/25 active:scale-95 transition-all">
+                                    ⚡ Tách electron thứ 37 (Rb → Rb⁺ + e⁻)
+                                </button>
+                                <button id="btn-toggle-rings" onclick="toggleOrbitRings3D()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-medium transition-all">
+                                    Ẩn quỹ đạo
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <label for="speed-3d-range" class="text-xs font-mono text-slate-400">Tốc độ:</label>
+                                <input id="speed-3d-range" type="range" min="0" max="3" step="0.1" value="1" oninput="set3DSpeed(this.value)" class="w-24 sm:w-28 cursor-pointer">
+                                <span id="speed-3d-label" class="font-mono text-xs text-rose-300 w-8">1.0x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. BẢNG TUẦN HOÀN THU NHỎ & SO SÁNH LÂN CẬN QUANH Ô SỐ 37 -->
+    <section id="periodic-neighbors" class="py-16 relative border-t border-rb-rose/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <span class="text-rose-300 font-mono text-xs uppercase tracking-widest">Tương quan định luật tuần hoàn</span>
+                <h2 class="text-3xl sm:text-4xl font-bold mt-1">Cụm Nguyên Tố Lân Cận Quanh Ô Số 37</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-3xl">
+                    Nhấp vào từng nguyên tố quanh vị trí <strong>Z = 37</strong> (<span class="font-mono text-slate-200">K-19, Kr-36, Rb-37, Sr-38, Cs-55</span>) để đối chiếu bán kính nguyên tử, năng lượng ion hóa thứ nhất, độ âm điện và trạng thái vật lý.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Lưới cụm bảng tuần hoàn -->
+                <div class="lg:col-span-6 lab-panel rounded-3xl p-5 sm:p-7">
+                    <div class="grid grid-cols-4 gap-3 text-center font-mono text-xs text-slate-400 mb-3">
+                        <div>Chu kỳ \ Nhóm</div>
+                        <div class="text-rb-rose font-bold">Nhóm IA</div>
+                        <div>Nhóm IIA</div>
+                        <div>Nhóm VIIIA</div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- Chu kỳ 4 -->
+                        <div class="grid grid-cols-4 gap-3 items-center">
+                            <div class="text-center font-mono text-xs text-slate-400">Chu kỳ 4</div>
+                            <button onclick="compareNeighbor('K')" id="tile-K" class="neighbor-tile p-3 rounded-2xl bg-white/5 hover:bg-rb-rose/20 border border-white/15 text-left transition-all">
+                                <div class="font-mono text-xs text-slate-400">19</div>
+                                <div class="text-xl font-extrabold text-white">K</div>
+                                <div class="text-[11px] text-slate-300 truncate">Kali</div>
+                            </button>
+                            <div class="p-3 rounded-2xl bg-white/[0.02] border border-white/5 text-left opacity-35 select-none">
+                                <div class="font-mono text-xs text-slate-500">20</div>
+                                <div class="text-xl font-bold text-slate-400">Ca</div>
+                                <div class="text-[11px] text-slate-500 truncate">Canxi</div>
+                            </div>
+                            <button onclick="compareNeighbor('Kr')" id="tile-Kr" class="neighbor-tile p-3 rounded-2xl bg-white/5 hover:bg-rb-rose/20 border border-white/15 text-left transition-all">
+                                <div class="font-mono text-xs text-slate-400">36</div>
+                                <div class="text-xl font-extrabold text-white">Kr</div>
+                                <div class="text-[11px] text-slate-300 truncate">Krypton</div>
+                            </button>
+                        </div>
+
+                        <!-- Chu kỳ 5 (Tâm điểm Rb-37) -->
+                        <div class="grid grid-cols-4 gap-3 items-center">
+                            <div class="text-center font-mono text-xs text-rose-300 font-bold">Chu kỳ 5</div>
+                            <button onclick="compareNeighbor('Rb')" id="tile-Rb" class="neighbor-tile p-3 rounded-2xl bg-gradient-to-br from-rb-rose to-rb-crimson border-2 border-white text-left shadow-lg shadow-rb-rose/40 transition-all">
+                                <div class="font-mono text-xs font-bold text-white">37</div>
+                                <div class="text-2xl font-black text-white">Rb</div>
+                                <div class="text-[11px] font-semibold text-white/95 truncate">Rubidium</div>
+                            </button>
+                            <button onclick="compareNeighbor('Sr')" id="tile-Sr" class="neighbor-tile p-3 rounded-2xl bg-white/5 hover:bg-rb-rose/20 border border-white/15 text-left transition-all">
+                                <div class="font-mono text-xs text-slate-400">38</div>
+                                <div class="text-xl font-extrabold text-white">Sr</div>
+                                <div class="text-[11px] text-slate-300 truncate">Stronti</div>
+                            </button>
+                            <div class="p-3 rounded-2xl bg-white/[0.02] border border-white/5 text-left opacity-35 select-none">
+                                <div class="font-mono text-xs text-slate-500">54</div>
+                                <div class="text-xl font-bold text-slate-400">Xe</div>
+                                <div class="text-[11px] text-slate-500 truncate">Xenon</div>
+                            </div>
+                        </div>
+
+                        <!-- Chu kỳ 6 -->
+                        <div class="grid grid-cols-4 gap-3 items-center">
+                            <div class="text-center font-mono text-xs text-slate-400">Chu kỳ 6</div>
+                            <button onclick="compareNeighbor('Cs')" id="tile-Cs" class="neighbor-tile p-3 rounded-2xl bg-white/5 hover:bg-rb-rose/20 border border-white/15 text-left transition-all">
+                                <div class="font-mono text-xs text-slate-400">55</div>
+                                <div class="text-xl font-extrabold text-white">Cs</div>
+                                <div class="text-[11px] text-slate-300 truncate">Cesi</div>
+                            </button>
+                            <div class="p-3 rounded-2xl bg-white/[0.02] border border-white/5 text-left opacity-35 select-none">
+                                <div class="font-mono text-xs text-slate-500">56</div>
+                                <div class="text-xl font-bold text-slate-400">Ba</div>
+                                <div class="text-[11px] text-slate-500 truncate">Bari</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-white/[0.02] border border-white/5 text-left opacity-35 select-none">
+                                <div class="font-mono text-xs text-slate-500">86</div>
+                                <div class="text-xl font-bold text-slate-400">Rn</div>
+                                <div class="text-[11px] text-slate-500 truncate">Radon</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng đối chiếu chi tiết -->
+                <div class="lg:col-span-6 lab-panel rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+                        <div>
+                            <span class="text-xs font-mono uppercase text-rose-300">Đối chiếu thông số nguyên tử</span>
+                            <h3 id="nb-title" class="text-2xl font-bold text-white mt-0.5">Rubidium (Z = 37)</h3>
+                        </div>
+                        <span id="nb-state" class="px-3 py-1 rounded-xl bg-rb-rose/20 border border-rb-rose/40 font-mono text-xs text-rose-200">
+                            Trạng thái (20°C): Kim loại rắn
+                        </span>
+                    </div>
+
+                    <!-- Bán kính nguyên tử -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-slate-300">Bán kính nguyên tử</span>
+                            <span id="nb-radius-txt" class="font-mono font-bold text-white">248 pm</span>
+                        </div>
+                        <div class="h-3 w-full rounded-full bg-black/70 overflow-hidden border border-white/10">
+                            <div id="nb-radius-bar" class="h-full rounded-full bg-gradient-to-r from-rose-300 to-rb-rose transition-all duration-500" style="width: 82%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Năng lượng ion hóa thứ nhất -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-slate-300">Năng lượng ion hóa thứ nhất (I₁)</span>
+                            <span id="nb-ie-txt" class="font-mono font-bold text-white">403.0 kJ/mol</span>
+                        </div>
+                        <div class="h-3 w-full rounded-full bg-black/70 overflow-hidden border border-white/10">
+                            <div id="nb-ie-bar" class="h-full rounded-full bg-gradient-to-r from-rb-purple to-rb-crimson transition-all duration-500" style="width: 30%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Độ âm điện Pauling -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-slate-300">Độ âm điện (Pauling)</span>
+                            <span id="nb-en-txt" class="font-mono font-bold text-white">0.82</span>
+                        </div>
+                        <div class="h-3 w-full rounded-full bg-black/70 overflow-hidden border border-white/10">
+                            <div id="nb-en-bar" class="h-full rounded-full bg-gradient-to-r from-amber-300 to-rb-rose transition-all duration-500" style="width: 27%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Giải thích quy luật -->
+                    <div id="nb-note" class="p-4 rounded-2xl bg-black/60 border border-rb-rose/25 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Rubidium (Z = 37) nằm ở chu kỳ 5, nhóm IA. Với 5 lớp electron và bán kính lớn (248 pm), electron hóa trị 5s¹ rất dễ tách rời, tạo nên tính khử mãnh liệt đặc trưng của kim loại kiềm nặng.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. PHÒNG THÍ NGHIỆM MÔ PHỎNG PHẢN ỨNG RUBIDIUM -->
+    <section id="virtual-lab" class="py-16 relative border-t border-rb-rose/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="text-rose-300 font-mono text-xs uppercase tracking-widest">Thí nghiệm hóa học trực quan</span>
+                <h2 class="text-3xl sm:text-4xl font-bold mt-1">Phòng Thí Nghiệm Mô Phỏng Phản Ứng</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-2">
+                    Khảo sát phản ứng mãnh liệt của Rubidium với nước và quan sát vạch quang phổ phát xạ đỏ tím trên ngọn lửa đèn Bunsen.
+                </p>
+            </div>
+
+            <!-- Thanh chọn thí nghiệm -->
+            <div class="flex justify-center mb-8">
+                <div class="inline-flex p-1.5 rounded-2xl lab-panel gap-2">
+                    <button id="tab-exp-water" onclick="switchLabTab('water')" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-rb-rose to-rb-crimson text-white shadow-lg shadow-rb-rose/30 transition-all">
+                        💧 Thí nghiệm 1: Thả Rb vào nước
+                    </button>
+                    <button id="tab-exp-flame" onclick="switchLabTab('flame')" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+                        🔥 Thí nghiệm 2: Thử màu ngọn lửa Bunsen
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Cột Canvas thí nghiệm -->
+                <div class="lg:col-span-8 lab-panel rounded-3xl p-4 sm:p-6 flex flex-col justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rb-rose animate-pulse"></span>
+                            <span id="lab-canvas-title" class="text-sm font-semibold text-slate-200">Bể nước cất + Chỉ thị Phenolphthalein</span>
+                        </div>
+                        <span id="lab-sensor-badge" class="font-mono text-xs px-3 py-1 rounded-lg bg-white/5 text-rose-300 border border-white/10">
+                            Nhiệt độ: 25.0 °C • pH: 7.0
+                        </span>
+                    </div>
+
+                    <div id="lab-canvas-wrapper" class="w-full h-80 sm:h-96 rounded-2xl bg-[#040308] border border-rb-rose/25 relative overflow-hidden">
+                        <canvas id="labSimCanvas"></canvas>
+                    </div>
+
+                    <!-- Điều khiển Thí nghiệm 1: Nước -->
+                    <div id="controls-water" class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                        <div class="inline-flex rounded-xl bg-white/5 p-1 border border-white/10">
+                            <button id="mass-btn-05" onclick="selectRbMass(0.5)" class="px-3 py-1.5 rounded-lg bg-rb-rose text-white font-mono text-xs font-bold transition-all">
+                                Mẫu 0.5g
+                            </button>
+                            <button id="mass-btn-20" onclick="selectRbMass(2.0)" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-mono text-xs font-bold transition-all">
+                                Mẫu 2.0g
+                            </button>
+                        </div>
+                        <button onclick="dropRbIntoWater()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rb-rose to-rb-crimson hover:opacity-95 text-white font-semibold text-sm shadow-lg shadow-rb-rose/30 active:scale-95 transition-all">
+                            🧪 Thả mẫu Rb vào nước
+                        </button>
+                        <button onclick="resetWaterBeaker()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-medium text-sm transition-all">
+                            Làm mới bể
+                        </button>
+                    </div>
+
+                    <!-- Điều khiển Thí nghiệm 2: Đèn Bunsen -->
+                    <div id="controls-flame" class="hidden mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                        <button onclick="setBunsenMetal('Rb')" id="flame-btn-Rb" class="flame-metal-btn px-4 py-2.5 rounded-xl bg-rb-rose text-white font-semibold text-xs sm:text-sm border border-rose-300 shadow-lg shadow-rb-rose/30 transition-all">
+                            Rubidium (Rb - 780 nm)
+                        </button>
+                        <button onclick="setBunsenMetal('Na')" id="flame-btn-Na" class="flame-metal-btn px-4 py-2.5 rounded-xl bg-white/10 hover:bg-amber-500/20 text-slate-200 font-medium text-xs sm:text-sm border border-white/10 transition-all">
+                            Natri (Na - Vàng)
+                        </button>
+                        <button onclick="setBunsenMetal('K')" id="flame-btn-K" class="flame-metal-btn px-4 py-2.5 rounded-xl bg-white/10 hover:bg-purple-500/20 text-slate-200 font-medium text-xs sm:text-sm border border-white/10 transition-all">
+                            Kali (K - Tím nhạt)
+                        </button>
+                        <button onclick="setBunsenMetal('Cu')" id="flame-btn-Cu" class="flame-metal-btn px-4 py-2.5 rounded-xl bg-white/10 hover:bg-emerald-500/20 text-slate-200 font-medium text-xs sm:text-sm border border-white/10 transition-all">
+                            Đồng (Cu - Xanh lục)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cột Giải thích & Nhật ký cảm biến -->
+                <div class="lg:col-span-4 lab-panel rounded-3xl p-6 flex flex-col justify-between space-y-5">
+                    <div id="panel-desc-water" class="space-y-4">
+                        <span class="inline-block px-3 py-1 rounded-lg bg-rb-rose/20 text-rose-300 text-xs font-mono">Phương trình phản ứng</span>
+                        <div class="p-3.5 rounded-xl bg-black/70 border border-rb-rose/35 font-mono text-sm text-center text-white">
+                            2Rb(r) + 2H₂O(l) → 2RbOH(dd) + H₂(k)↑
+                        </div>
+                        <h3 class="text-base font-bold text-white">Hiện tượng quan sát được:</h3>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+                            <li class="flex items-start gap-2">
+                                <span class="text-rb-rose font-bold">•</span>
+                                <span>Nhiệt phản ứng làm chảy mẫu Rb thành giọt lỏng lướt cực nhanh trên mặt nước kèm sóng xung kích.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-rb-rose font-bold">•</span>
+                                <span>Khí <strong>H₂</strong> bốc cháy ngay lập tức tạo tia lửa <strong>tím hồng</strong> đặc trưng.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-rb-rose font-bold">•</span>
+                                <span>Dung dịch <strong>RbOH</strong> tạo môi trường kiềm mạnh làm Phenolphthalein hóa <strong>hồng cánh sen</strong>.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div id="panel-desc-flame" class="hidden space-y-4">
+                        <span class="inline-block px-3 py-1 rounded-lg bg-rb-rose/20 text-rose-300 text-xs font-mono">Phân tích quang phổ phát xạ</span>
+                        <h3 id="flame-info-title" class="text-lg font-bold text-white">Quang phổ Rubidium (780 nm & 795 nm)</h3>
+                        <p id="flame-info-text" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Năng lượng nhiệt ngọn lửa Bunsen kích thích electron thứ 37 (5s¹) nhảy lên mức năng lượng cao hơn. Khi rơi về trạng thái cơ bản, nguyên tử bức xạ photon ở bước sóng 780.0 nm và 795 nm tạo sắc đỏ tím rực rỡ.
+                        </p>
+                        <div class="p-3 rounded-xl bg-black/70 border border-white/10">
+                            <div class="text-[11px] font-mono text-slate-400 mb-1.5">Dải vạch phát xạ đặc trưng của Rb:</div>
+                            <div class="h-3.5 w-full rounded spectrum-bar border border-white/15"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-white/10">
+                        <div class="text-[11px] font-mono uppercase text-slate-400 mb-1.5">Nhật ký dữ liệu phòng Lab</div>
+                        <div id="lab-log-box" class="font-mono text-xs text-rose-300 bg-black/60 rounded-xl p-3 h-24 overflow-y-auto space-y-1">
+                            <div>> Hệ thống sẵn sàng. Chọn khối lượng và thả mẫu Rb.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. THÔNG SỐ VẬT LÝ & ỨNG DỤNG THỰC TẾ -->
+    <section id="specs-apps" class="py-16 relative border-t border-rb-rose/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+            
+            <!-- Thẻ Thông Số Vật Lý Chuẩn -->
+            <div>
+                <span class="text-rose-300 font-mono text-xs uppercase tracking-widest">Hằng số vật lý chuẩn</span>
+                <h2 class="text-3xl sm:text-4xl font-bold mt-1 mb-8">Tính Chất Đặc Trưng Của Rubidium</h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="lab-panel rounded-2xl p-5">
+                        <div class="text-xs font-mono text-slate-400">NHIỆT ĐỘ NÓNG CHẢY</div>
+                        <div class="text-2xl font-mono font-bold text-white mt-1">39.30 <span class="text-sm text-rb-rose">°C</span></div>
+                        <p class="text-xs text-slate-300 mt-2">312.45 K — Kim loại mềm màu trắng bạc, có thể tan chảy ngay trong lòng bàn tay ấm (nếu bảo quản trong ống chân không).</p>
+                    </div>
+
+                    <div class="lab-panel rounded-2xl p-5">
+                        <div class="text-xs font-mono text-slate-400">NHIỆT ĐỘ SÔI</div>
+                        <div class="text-2xl font-mono font-bold text-white mt-1">688.0 <span class="text-sm text-rb-rose">°C</span></div>
+                        <p class="text-xs text-slate-300 mt-2">961 K — Hơi nguyên tử Rubidium có màu xanh lục lam nhạt và hấp thụ mạnh bức xạ cận hồng ngoại.</p>
+                    </div>
+
+                    <div class="lab-panel rounded-2xl p-5">
+                        <div class="text-xs font-mono text-slate-400">KHỐI LƯỢNG RIÊNG</div>
+                        <div class="text-2xl font-mono font-bold text-white mt-1">1.532 <span class="text-sm text-rb-rose">g/cm³</span></div>
+                        <p class="text-xs text-slate-300 mt-2">Nặng hơn nước nhưng nhẹ hơn nhiều so với hầu hết các kim loại thông dụng; mạng tinh thể lập phương tâm khối (BCC).</p>
+                    </div>
+
+                    <div class="lab-panel rounded-2xl p-5">
+                        <div class="text-xs font-mono text-slate-400">ĐỒNG VỊ TỰ NHIÊN</div>
+                        <div class="text-2xl font-mono font-bold text-white mt-1">⁸⁵Rb <span class="text-sm text-rb-purple">& ⁸⁷Rb</span></div>
+                        <p class="text-xs text-slate-300 mt-2">Gồm 72.17% đồng vị bền ⁸⁵Rb và 27.83% đồng vị phóng xạ bán rã cực chậm ⁸⁷Rb (chu kỳ 49.2 tỷ năm).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Thẻ Ứng Dụng Thực Tế -->
+            <div>
+                <span class="text-rose-300 font-mono text-xs uppercase tracking-widest">Công nghệ mũi nhọn</span>
+                <h2 class="text-3xl sm:text-4xl font-bold mt-1 mb-8">4 Ứng Dụng Đột Phá Của Nguyên Tố Số 37</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="lab-panel rounded-3xl p-6 flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-rb-rose/20 border border-rb-rose/40 flex items-center justify-center font-mono font-extrabold text-rb-rose shrink-0">
+                            GPS
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Đồng Hồ Nguyên Tử Vệ Tinh GPS</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                                Tần số chuyển mức siêu tinh tế của hơi <strong>⁸⁷Rb</strong> (<span class="font-mono text-rose-300">6.8346826109 GHz</span>) giúp chế tạo đồng hồ nguyên tử siêu gọn nhẹ, độ sai số chỉ 1 giây sau hàng triệu năm trên vệ tinh GPS và trạm gốc mạng 5G.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lab-panel rounded-3xl p-6 flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-rb-purple/20 border border-rb-purple/40 flex items-center justify-center font-mono font-extrabold text-rb-purple shrink-0">
+                            BEC
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Ngưng Tụ Bose-Einstein (Vật Chất Thứ 5)</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                                Đám mây nguyên tử <strong>⁸⁷Rb</strong> được làm lạnh bằng laser xuống gần độ không tuyệt đối (<span class="font-mono text-purple-300">170 nanokelvin</span>) để tạo trạng thái ngưng tụ Bose-Einstein (Nobel Vật lý 2001), ứng dụng trong cảm biến lượng tử.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lab-panel rounded-3xl p-6 flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center font-mono font-extrabold text-amber-300 shrink-0">
+                            e⁻
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Tế Bào Quang Điện & Ống Chân Không</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                                Vì electron thứ 37 dễ dàng bứt phá khi hấp thụ photon ánh sáng yếu, Rubidium được phủ lên catốt tế bào quang điện nhạy sáng và dùng làm chất khử khí dư trong ống chân không điện tử.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lab-panel rounded-3xl p-6 flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center font-mono font-extrabold text-rose-300 shrink-0">
+                            OPT
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Kính Đặc Biệt & Pháo Hoa Tím Hồng</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                                Rubidium cacbonat (<span class="font-mono text-white">Rb₂CO₃</span>) tăng độ bền và giảm độ dẫn điện cho sợi quang viễn thông; trong khi muối Rubidium nitrat tạo sắc đỏ tím rực rỡ cho pháo hoa nghệ thuật.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 5. MINI-QUIZ KIỂM TRA NHANH (5 CÂU HỎI VỀ RUBIDIUM & SỐ 37) -->
+    <section id="quiz-section" class="py-16 relative border-t border-rb-rose/15">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lab-panel rounded-3xl p-6 sm:p-10 border-rb-rose/40">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div>
+                        <span class="text-rose-300 font-mono text-xs uppercase tracking-widest">Thử thách kiến thức</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-1">Mini-Quiz: Rubidium & Số 37</h2>
+                    </div>
+                    <span id="quiz-progress-pill" class="font-mono text-xs sm:text-sm px-3.5 py-1.5 rounded-xl bg-rb-rose/20 text-rose-200 border border-rb-rose/40">
+                        Câu 1 / 5
+                    </span>
+                </div>
+
+                <!-- Nội dung câu hỏi -->
+                <div id="quiz-active-view" class="space-y-6">
+                    <h3 id="quiz-question-title" class="text-lg sm:text-xl font-semibold text-white leading-relaxed"></h3>
+                    <div id="quiz-options-list" class="space-y-3"></div>
+                    <div id="quiz-feedback-panel" class="hidden p-4 rounded-2xl text-sm leading-relaxed"></div>
+
+                    <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                        <span id="quiz-score-counter" class="font-mono text-xs text-slate-400">Điểm hiện tại: 0 / 5</span>
+                        <button id="quiz-next-btn" onclick="goNextQuiz()" class="hidden px-6 py-2.5 rounded-xl bg-gradient-to-r from-rb-rose to-rb-crimson text-white font-semibold text-sm shadow-lg shadow-rb-rose/30 hover:opacity-95 transition-all">
+                            Câu tiếp theo →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kết quả tổng kết -->
+                <div id="quiz-result-view" class="hidden text-center py-6 space-y-5">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-rb-rose to-rb-crimson mx-auto flex items-center justify-center font-mono text-3xl font-black text-white shadow-xl shadow-rb-rose/40">
+                        <span id="quiz-total-score">5/5</span>
+                    </div>
+                    <h3 id="quiz-result-heading" class="text-2xl font-bold text-white"></h3>
+                    <p id="quiz-result-desc" class="text-sm text-slate-300 max-w-md mx-auto"></p>
+                    <button onclick="restartQuiz()" class="px-6 py-3 rounded-2xl bg-rb-rose hover:bg-rb-crimson text-white font-semibold text-sm transition-all">
+                        Làm lại Mini-Quiz
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-rb-rose/15 py-8 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>Phòng Thí Nghiệm Khoa Học Tương Tác 3D • <span class="text-rose-300 font-semibold">Rubidium (Z = 37, Rb)</span></p>
+            <p class="mt-1 font-mono text-[11px]">WebGL Three.js • Phổ phát xạ 780.0 nm • Cấu hình [Kr] 5s¹</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT HOÀN CHỈNH: THREE.JS 3D ATOM + MINI PERIODIC TABLE + LAB SIMULATION + QUIZ -->
+    <script>
+        /* =========================================================================
+           1. MENU MOBILE
+           ========================================================================= */
+        const btnMobileMenu = document.getElementById('btn-mobile-menu');
+        const mobileDropdown = document.getElementById('mobile-dropdown');
+        btnMobileMenu.addEventListener('click', () => mobileDropdown.classList.toggle('hidden'));
+
+        /* =========================================================================
+           2. MÔ HÌNH NGUYÊN TỬ 3D RUBIDIUM (Z = 37) BẰNG THREE.JS WEBGL
+           ========================================================================= */
+        const stage3D = document.getElementById('atom-3d-stage');
+        const canvas3D = document.getElementById('threeAtomCanvas');
+
+        let scene, camera, renderer;
+        let atomRootGroup, nucleusGroup, ionizationBeam;
+        let shellGroups = [];
+        let orbitRingMeshes = [];
+        let electronMeshes = [];
+        let valenceElectronMesh = null;
+        let valenceShellGroup = null;
+
+        // Trạng thái điều khiển 3D
+        let speed3D = 1.0;
+        let showOrbitRings = true;
+        let selectedShellIndex = -1; // -1: tất cả, 0..4: từng lớp K..O
+        let isIonized3D = false;
+        let ionizationProgress = 0; // 0 = nguyên tử Rb, 1 = ion Rb+ + e- tách xa
+
+        // Biến điều khiển xoay/zoom chuột & cảm ứng mượt mà (tự viết, không phụ thuộc file ngoài)
+        let isDragging3D = false;
+        let prevPointer = { x: 0, y: 0 };
+        let targetRotX = 0.28;
+        let targetRotY = -0.35;
+        let currentRotX = 0.28;
+        let currentRotY = -0.35;
+        let targetCameraZ = 15.5;
+        let currentCameraZ = 15.5;
+
+        // Cấu hình 5 lớp vỏ tạo nên 37 electron
+        const shellConfigs3D = [
+            {
+                name: 'Lớp 1 (K)',
+                count: 2,
+                radius: 2.3,
+                color: 0xfda4af,
+                tiltX: 0.45,
+                tiltZ: 0.25,
+                speed: 0.028,
+                formula: '1s² (2 electron)',
+                desc: 'Lớp K trong cùng gồm 2 electron quay sát hạt nhân với vận tốc góc lớn nhất.'
+            },
+            {
+                name: 'Lớp 2 (L)',
+                count: 8,
+                radius: 3.4,
+                color: 0xf43f5e,
+                tiltX: -0.55,
+                tiltZ: 0.4,
+                speed: -0.020,
+                formula: '2s² 2p⁶ (8 electron)',
+                desc: 'Lớp L bão hòa 8 electron chuyển động trên mặt phẳng quỹ đạo nghiêng ngược chiều.'
+            },
+            {
+                name: 'Lớp 3 (M)',
+                count: 18,
+                radius: 4.7,
+                color: 0xc084fc,
+                tiltX: 0.35,
+                tiltZ: -0.65,
+                speed: 0.014,
+                formula: '3s² 3p⁶ 3d¹⁰ (18 electron)',
+                desc: 'Lớp M đông đúc nhất với 18 electron lấp đầy cả phân lớp 3d¹⁰.'
+            },
+            {
+                name: 'Lớp 4 (N)',
+                count: 8,
+                radius: 6.0,
+                color: 0xe11d48,
+                tiltX: -0.3,
+                tiltZ: -0.35,
+                speed: -0.011,
+                formula: '4s² 4p⁶ (8 electron)',
+                desc: 'Lớp N gồm 8 electron hoàn thiện lõi bền vững tương tự khí hiếm Krypton [Kr] (36e⁻).'
+            },
+            {
+                name: 'Lớp 5 (O) • Hóa trị',
+                count: 1,
+                radius: 7.4,
+                color: 0xfbbf24,
+                tiltX: 0.2,
+                tiltZ: 0.18,
+                speed: 0.018,
+                formula: '5s¹ (Electron thứ 37)',
+                desc: 'Electron thứ 37 nằm đơn độc ở lớp ngoài cùng 5s¹ (màu vàng cam rực rỡ), quyết định tính kim loại kiềm cực mạnh.'
+            }
+        ];
+
+        function initThreeJSAtom() {
+            const width = stage3D.clientWidth;
+            const height = stage3D.clientHeight;
+
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+            camera.position.set(0, 0, currentCameraZ);
+
+            renderer = new THREE.WebGLRenderer({ canvas: canvas3D, antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+            // Hệ thống ánh sáng phòng thí nghiệm 3D
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+            scene.add(ambientLight);
+
+            const corePointLight = new THREE.PointLight(0xf43f5e, 2.8, 30);
+            corePointLight.position.set(0, 0, 0);
+            scene.add(corePointLight);
+
+            const rimLight1 = new THREE.DirectionalLight(0xc084fc, 1.4);
+            rimLight1.position.set(10, 12, 10);
+            scene.add(rimLight1);
+
+            const rimLight2 = new THREE.DirectionalLight(0xfbbf24, 0.9);
+            rimLight2.position.set(-10, -8, 8);
+            scene.add(rimLight2);
+
+            atomRootGroup = new THREE.Group();
+            scene.add(atomRootGroup);
+
+            // 1. DỰNG HẠT NHÂN 3D: 37 PROTON (#f43f5e) + 48 NEUTRON (#64748b)
+            nucleusGroup = new THREE.Group();
+            atomRootGroup.add(nucleusGroup);
+
+            const nucleonGeo = new THREE.SphereGeometry(0.24, 16, 16);
+            const protonMat = new THREE.MeshStandardMaterial({
+                color: 0xf43f5e,
+                emissive: 0xe11d48,
+                emissiveIntensity: 0.65,
+                roughness: 0.25,
+                metalness: 0.2
+            });
+            const neutronMat = new THREE.MeshStandardMaterial({
+                color: 0x64748b,
+                emissive: 0x1e293b,
+                emissiveIntensity: 0.25,
+                roughness: 0.4,
+                metalness: 0.65
+            });
+
+            // Phân bố 85 hạt (37p + 48n) theo cầu Fibonacci 3D kết tụ chặt
+            const totalNucleons = 85;
+            const nucleonTypes = [];
+            for (let i = 0; i < totalNucleons; i++) nucleonTypes.push(i < 37);
+            nucleonTypes.sort(() => Math.random() - 0.5);
+
+            const phi = Math.PI * (3 - Math.sqrt(5));
+            for (let i = 0; i < totalNucleons; i++) {
+                const y = 1 - (i / (totalNucleons - 1)) * 2;
+                const radiusAtY = Math.sqrt(1 - y * y);
+                const theta = phi * i;
+                // Phân lớp bán kính từ 0.25 đến 1.05 để tạo khối cầu đặc
+                const shellR = 0.35 + 0.72 * Math.cbrt((i % 19) / 19);
+
+                const mesh = new THREE.Mesh(nucleonGeo, nucleonTypes[i] ? protonMat : neutronMat);
+                mesh.position.set(
+                    Math.cos(theta) * radiusAtY * shellR,
+                    y * shellR,
+                    Math.sin(theta) * radiusAtY * shellR
+                );
+                nucleusGroup.add(mesh);
+            }
+
+            // Quầng hào quang hạt nhân
+            const haloGeo = new THREE.SphereGeometry(1.45, 24, 24);
+            const haloMat = new THREE.MeshBasicMaterial({
+                color: 0xf43f5e,
+                transparent: true,
+                opacity: 0.14,
+                depthWrite: false
+            });
+            nucleusGroup.add(new THREE.Mesh(haloGeo, haloMat));
+
+            // 2. DỰNG 5 LỚP VỎ QUỸ ĐẠO 3D VÀ 37 ELECTRON
+            shellConfigs3D.forEach((cfg, sIdx) => {
+                const sGroup = new THREE.Group();
+                sGroup.rotation.set(cfg.tiltX, 0, cfg.tiltZ);
+                atomRootGroup.add(sGroup);
+                shellGroups.push(sGroup);
+
+                if (sIdx === 4) valenceShellGroup = sGroup;
+
+                // Vòng quỹ đạo Torus mảnh
+                const ringGeo = new THREE.TorusGeometry(cfg.radius, 0.024, 12, 120);
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: cfg.color,
+                    transparent: true,
+                    opacity: sIdx === 4 ? 0.55 : 0.28
+                });
+                const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+                sGroup.add(ringMesh);
+                orbitRingMeshes.push(ringMesh);
+
+                // Tạo các hạt electron trên vòng quỹ đạo
+                const eRadius = sIdx === 4 ? 0.24 : 0.14;
+                const eGeo = new THREE.SphereGeometry(eRadius, 16, 16);
+                const eMat = new THREE.MeshStandardMaterial({
+                    color: cfg.color,
+                    emissive: cfg.color,
+                    emissiveIntensity: sIdx === 4 ? 1.1 : 0.75,
+                    roughness: 0.2
+                });
+
+                for (let e = 0; e < cfg.count; e++) {
+                    const angle = (e / cfg.count) * Math.PI * 2;
+                    const eMesh = new THREE.Mesh(eGeo, eMat.clone());
+                    eMesh.position.set(Math.cos(angle) * cfg.radius, Math.sin(angle) * cfg.radius, 0);
+
+                    // Thêm hào quang nhỏ cho electron thứ 37 (5s1)
+                    if (sIdx === 4) {
+                        const vGlow = new THREE.Mesh(
+                            new THREE.SphereGeometry(0.42, 16, 16),
+                            new THREE.MeshBasicMaterial({
+                                color: 0xfbbf24,
+                                transparent: true,
+                                opacity: 0.35,
+                                depthWrite: false
+                            })
+                        );
+                        eMesh.add(vGlow);
+                        valenceElectronMesh = eMesh;
+                    }
+
+                    sGroup.add(eMesh);
+                    electronMeshes.push({
+                        mesh: eMesh,
+                        shellIndex: sIdx,
+                        baseRadius: cfg.radius,
+                        angle: angle,
+                        speed: cfg.speed
+                    });
+                }
+            });
+
+            // Tia năng lượng ion hóa khi tách electron thứ 37
+            const beamGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(10, 4, 0)
+            ]);
+            const beamMat = new THREE.LineBasicMaterial({
+                color: 0xfbbf24,
+                transparent: true,
+                opacity: 0
+            });
+            ionizationBeam = new THREE.Line(beamGeo, beamMat);
+            atomRootGroup.add(ionizationBeam);
+
+            bind3DStageControls();
+            animate3DAtom();
+        }
+
+        function bind3DStageControls() {
+            stage3D.addEventListener('pointerdown', (e) => {
+                isDragging3D = true;
+                prevPointer = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging3D) return;
+                const dx = e.clientX - prevPointer.x;
+                const dy = e.clientY - prevPointer.y;
+                targetRotY += dx * 0.008;
+                targetRotX += dy * 0.008;
+                targetRotX = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, targetRotX));
+                prevPointer = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('pointerup', () => {
+                isDragging3D = false;
+            });
+
+            stage3D.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                targetCameraZ += e.deltaY * 0.01;
+                targetCameraZ = Math.max(7.5, Math.min(26, targetCameraZ));
+            }, { passive: false });
+        }
+
+        function reset3DCamera() {
+            targetRotX = 0.28;
+            targetRotY = -0.35;
+            targetCameraZ = 15.5;
+        }
+
+        function focus3DShell(idx) {
+            selectedShellIndex = idx;
+
+            // Cập nhật giao diện nút
+            document.querySelectorAll('.shell-btn').forEach((btn) => {
+                btn.className = 'shell-btn px-2.5 py-2 rounded-xl bg-white/5 hover:bg-rb-rose/20 border border-white/10 text-slate-200 font-mono text-xs transition-all';
+            });
+
+            const activeBtn = idx === -1 ? document.getElementById('btn-shell-all') : document.getElementById(`btn-shell-${idx}`);
+            if (activeBtn) {
+                activeBtn.className = 'shell-btn px-2.5 py-2 rounded-xl bg-rb-rose text-white font-mono text-xs font-bold shadow-md shadow-rb-rose/30 transition-all';
+            }
+
+            // Làm nổi bật vòng quỹ đạo & electron được chọn trong không gian 3D
+            orbitRingMeshes.forEach((ring, rIdx) => {
+                const isSelected = idx === -1 || idx === rIdx;
+                ring.material.opacity = isSelected ? (rIdx === 4 ? 0.65 : 0.35) : 0.06;
+            });
+
+            electronMeshes.forEach((item) => {
+                const isSelected = idx === -1 || idx === item.shellIndex;
+                item.mesh.material.transparent = true;
+                item.mesh.material.opacity = isSelected ? 1.0 : 0.16;
+                const scale = isSelected && idx !== -1 ? 1.35 : 1.0;
+                item.mesh.scale.set(scale, scale, scale);
+            });
+
+            // Cập nhật thông số cấu hình
+            const formulaEl = document.getElementById('shell-3d-formula');
+            const descEl = document.getElementById('shell-3d-desc');
+            const countEl = document.getElementById('shell-3d-count');
+
+            if (idx === -1) {
+                formulaEl.textContent = '1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 5s¹';
+                descEl.textContent = 'Hiển thị toàn bộ 37 electron quay quanh hạt nhân trên 5 quỹ đạo nghiêng đa chiều.';
+                countEl.textContent = isIonized3D ? 'Ion Rb⁺: 36e⁻ + 1e⁻ tự do' : 'Tổng: 37e⁻';
+            } else {
+                const cfg = shellConfigs3D[idx];
+                formulaEl.textContent = `${cfg.name}: ${cfg.formula}`;
+                descEl.textContent = cfg.desc;
+                countEl.textContent = `${cfg.count} electron`;
+            }
+        }
+
+        function toggleOrbitRings3D() {
+            showOrbitRings = !showOrbitRings;
+            orbitRingMeshes.forEach((ring) => {
+                ring.visible = showOrbitRings;
+            });
+            document.getElementById('btn-toggle-rings').textContent = showOrbitRings ? 'Ẩn quỹ đạo' : 'Hiện quỹ đạo';
+        }
+
+        function set3DSpeed(val) {
+            speed3D = parseFloat(val);
+            document.getElementById('speed-3d-label').textContent = `${speed3D.toFixed(1)}x`;
+        }
+
+        function toggleIonization3D() {
+            isIonized3D = !isIonized3D;
+            const btn = document.getElementById('btn-ionize-37');
+            const statusBadge = document.getElementById('stage-3d-status');
+            const countEl = document.getElementById('shell-3d-count');
+
+            if (isIonized3D) {
+                btn.textContent = '🔄 Thu hồi electron thứ 37 (Rb⁺ + e⁻ → Rb)';
+                btn.className = 'px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white font-semibold text-xs shadow-lg shadow-purple-500/30 active:scale-95 transition-all';
+                statusBadge.textContent = 'Trạng thái: Ion dương Rb⁺ ([Kr]) + 1e⁻ tách rời';
+                statusBadge.className = 'font-mono text-xs px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/40';
+                if (selectedShellIndex === -1) countEl.textContent = 'Ion Rb⁺: 36e⁻ + 1e⁻ tự do';
+            } else {
+                btn.textContent = '⚡ Tách electron thứ 37 (Rb → Rb⁺ + e⁻)';
+                btn.className = 'px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-rb-rose hover:opacity-95 text-white font-semibold text-xs shadow-lg shadow-rb-rose/25 active:scale-95 transition-all';
+                statusBadge.textContent = 'Trạng thái: Nguyên tử trung hòa Rb (37e⁻)';
+                statusBadge.className = 'font-mono text-xs px-2.5 py-1 rounded-lg bg-rb-rose/20 text-rose-200 border border-rb-rose/35';
+                if (selectedShellIndex === -1) countEl.textContent = 'Tổng: 37e⁻';
+            }
+        }
+
+        function animate3DAtom() {
+            requestAnimationFrame(animate3DAtom);
+
+            // Xoay hạt nhân nhẹ nhàng
+            nucleusGroup.rotation.y += 0.006 * speed3D;
+            nucleusGroup.rotation.x += 0.003 * speed3D;
+
+            // Nội suy tiến trình ion hóa (tách electron thứ 37 ra khỏi lớp 5s1)
+            const targetIon = isIonized3D ? 1 : 0;
+            ionizationProgress += (targetIon - ionizationProgress) * 0.05;
+
+            // Cập nhật chuyển động của 37 electron
+            electronMeshes.forEach((item) => {
+                if (item.shellIndex === 4) {
+                    // Electron thứ 37
+                    item.angle += item.speed * speed3D * (1 - ionizationProgress * 0.75);
+                    const currentR = item.baseRadius + ionizationProgress * 4.8;
+                    const escapeZ = ionizationProgress * 3.2;
+                    item.mesh.position.set(
+                        Math.cos(item.angle) * currentR,
+                        Math.sin(item.angle) * currentR,
+                        escapeZ
+                    );
+
+                    // Cập nhật tia năng lượng ion hóa nối từ tâm đến electron thứ 37
+                    if (ionizationBeam && valenceShellGroup) {
+                        const worldPos = new THREE.Vector3();
+                        item.mesh.getWorldPosition(worldPos);
+                        atomRootGroup.worldToLocal(worldPos);
+                        ionizationBeam.geometry.setFromPoints([
+                            new THREE.Vector3(0, 0, 0),
+                            worldPos
+                        ]);
+                        ionizationBeam.material.opacity = Math.sin(ionizationProgress * Math.PI) * 0.75;
+                    }
+                } else {
+                    item.angle += item.speed * speed3D;
+                    item.mesh.position.set(
+                        Math.cos(item.angle) * item.baseRadius,
+                        Math.sin(item.angle) * item.baseRadius,
+                        0
+                    );
+                }
+            });
+
+            // Làm mờ quỹ đạo 5s1 khi electron thứ 37 đã tách khỏi nguyên tử
+            if (orbitRingMeshes[4] && showOrbitRings) {
+                const baseOp = selectedShellIndex === -1 || selectedShellIndex === 4 ? 0.55 : 0.06;
+                orbitRingMeshes[4].material.opacity = baseOp * (1 - ionizationProgress * 0.75);
+            }
+
+            // Tự động xoay nhẹ nếu không kéo chuột
+            if (!isDragging3D) {
+                targetRotY += 0.0018 * speed3D;
+            }
+
+            currentRotX += (targetRotX - currentRotX) * 0.08;
+            currentRotY += (targetRotY - currentRotY) * 0.08;
+            currentCameraZ += (targetCameraZ - currentCameraZ) * 0.08;
+
+            atomRootGroup.rotation.x = currentRotX;
+            atomRootGroup.rotation.y = currentRotY;
+            camera.position.z = currentCameraZ;
+
+            renderer.render(scene, camera);
+        }
+
+        function resizeThreeJSAtom() {
+            if (!renderer || !camera) return;
+            const width = stage3D.clientWidth;
+            const height = stage3D.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        /* =========================================================================
+           3. BẢNG TUẦN HOÀN THU NHỎ & SO SÁNH LÂN CẬN QUANH Z = 37
+           ========================================================================= */
+        const neighborDatabase = {
+            Rb: {
+                title: 'Rubidium (Z = 37) • Tâm điểm',
+                state: 'Trạng thái (20°C): Kim loại rắn mềm',
+                radiusTxt: '248 pm',
+                radiusPct: 82,
+                ieTxt: '403.0 kJ/mol',
+                iePct: 30,
+                enTxt: '0.82',
+                enPct: 27,
+                note: 'Rubidium (Z = 37) nằm ở chu kỳ 5, nhóm IA. Với 5 lớp electron và bán kính lớn (248 pm), electron hóa trị 5s¹ rất dễ tách rời, tạo nên tính khử mãnh liệt đặc trưng của kim loại kiềm nặng.'
+            },
+            K: {
+                title: 'Kali / Potassium (Z = 19) • Liền trên Rb',
+                state: 'Trạng thái (20°C): Kim loại rắn mềm',
+                radiusTxt: '227 pm (Nhỏ hơn Rb 21 pm)',
+                radiusPct: 74,
+                ieTxt: '418.8 kJ/mol (Cao hơn Rb)',
+                iePct: 32,
+                enTxt: '0.82 (Bằng Rb)',
+                enPct: 27,
+                note: 'Cùng nhóm IA nhưng Kali chỉ có 4 lớp vỏ (Z = 19) so với 5 lớp vỏ của Rubidium (Z = 37). Bán kính nhỏ hơn nên lực hút hạt nhân tới electron ngoài cùng mạnh hơn, phản ứng với nước êm dịu hơn Rb.'
+            },
+            Kr: {
+                title: 'Krypton (Z = 36) • Khí hiếm liền trước Rb',
+                state: 'Trạng thái (20°C): Khí trơ không màu',
+                radiusTxt: '88 pm (Nhỏ hơn gần 3 lần)',
+                radiusPct: 28,
+                ieTxt: '1350.8 kJ/mol (Gấp 3.3 lần Rb)',
+                iePct: 96,
+                enTxt: '3.00 (Rất cao)',
+                enPct: 95,
+                note: 'Có 36 electron bão hòa lớp vỏ bền vững. Rubidium (Z = 37) chỉ nhiều hơn Krypton đúng 1 proton và 1 electron, nhưng electron thứ 37 mở đầu lớp vỏ thứ 5 đã biến Rb thành kim loại siêu hoạt động!'
+            },
+            Sr: {
+                title: 'Stronti / Strontium (Z = 38) • Liền phải Rb',
+                state: 'Trạng thái (20°C): Kim loại kiềm thổ rắn',
+                radiusTxt: '215 pm (Co lại so với Rb)',
+                radiusPct: 70,
+                ieTxt: '549.5 kJ/mol (Cao hơn Rb)',
+                iePct: 41,
+                enTxt: '0.95 (Cao hơn Rb)',
+                enPct: 32,
+                note: 'Cùng chu kỳ 5 nhưng Stronti có 38 proton (nhiều hơn Rb 1 proton), kéo 5 lớp vỏ co lại gần hạt nhân hơn (215 pm so với 248 pm), khiến năng lượng ion hóa tăng và tính kim loại yếu hơn Rb.'
+            },
+            Cs: {
+                title: 'Cesi / Caesium (Z = 55) • Liền dưới Rb',
+                state: 'Trạng thái (20°C): Kim loại rắn (nóng chảy 28.5°C)',
+                radiusTxt: '265 pm (Lớn nhất bảng tuần hoàn)',
+                radiusPct: 93,
+                ieTxt: '375.7 kJ/mol (Thấp hơn Rb)',
+                iePct: 27,
+                enTxt: '0.79 (Thấp nhất)',
+                enPct: 25,
+                note: 'Nằm ngay dưới Rubidium ở chu kỳ 6 (Z = 55). Bán kính nguyên tử cực đại giúp Cesi nhường electron còn dễ hơn cả Rubidium, tự bốc cháy ngay khi tiếp xúc với không khí.'
+            }
+        };
+
+        function compareNeighbor(symbol) {
+            const info = neighborDatabase[symbol];
+            document.getElementById('nb-title').textContent = info.title;
+            document.getElementById('nb-state').textContent = info.state;
+            document.getElementById('nb-radius-txt').textContent = info.radiusTxt;
+            document.getElementById('nb-radius-bar').style.width = `${info.radiusPct}%`;
+            document.getElementById('nb-ie-txt').textContent = info.ieTxt;
+            document.getElementById('nb-ie-bar').style.width = `${info.iePct}%`;
+            document.getElementById('nb-en-txt').textContent = info.enTxt;
+            document.getElementById('nb-en-bar').style.width = `${info.enPct}%`;
+            document.getElementById('nb-note').textContent = info.note;
+
+            ['Rb', 'K', 'Kr', 'Sr', 'Cs'].forEach((el) => {
+                const tile = document.getElementById(`tile-${el}`);
+                if (!tile) return;
+                if (el === symbol) {
+                    tile.className = 'neighbor-tile p-3 rounded-2xl bg-gradient-to-br from-rb-rose to-rb-crimson border-2 border-white text-left shadow-lg shadow-rb-rose/40 transition-all';
+                } else {
+                    tile.className = 'neighbor-tile p-3 rounded-2xl bg-white/5 hover:bg-rb-rose/20 border border-white/15 text-left transition-all';
+                }
+            });
+        }
+
+        /* =========================================================================
+           4. PHÒNG THÍ NGHIỆM MÔ PHỎNG PHẢN ỨNG (NƯỚC + BUNSEN)
+           ========================================================================= */
+        const labCanvas = document.getElementById('labSimCanvas');
+        const labCtx = labCanvas.getContext('2d');
+        const labWrapper = document.getElementById('lab-canvas-wrapper');
+
+        let currentLabTab = 'water';
+        let selectedRbMass = 0.5;
+        let rbSamples = [];
+        let simParticles = [];
+        let shockwaves = [];
+        let pinkIndicatorAlpha = 0.05;
+        let beakerTemp = 25.0;
+        let beakerPH = 7.0;
+        let cameraShake = 0;
+
+        const bunsenMetals = {
+            Rb: {
+                title: 'Quang phổ Rubidium (780 nm & 795 nm)',
+                text: 'Năng lượng nhiệt ngọn lửa Bunsen kích thích electron thứ 37 (5s¹) nhảy lên mức năng lượng cao hơn. Khi rơi về trạng thái cơ bản, nguyên tử bức xạ photon ở bước sóng 780.0 nm và 795 nm tạo sắc đỏ tím rực rỡ.',
+                core: '#ffffff',
+                mid: '#f43f5e',
+                outer: 'rgba(192, 132, 252, 0.55)'
+            },
+            Na: {
+                title: 'Quang phổ Natri (Na - 589 nm)',
+                text: 'Natri phát xạ vạch kép D-line ở bước sóng 589 nm tạo ngọn lửa màu vàng tươi rực rỡ, thường thấy trong đèn cao áp natri.',
+                core: '#fffbeb',
+                mid: '#f59e0b',
+                outer: 'rgba(217, 119, 6, 0.5)'
+            },
+            K: {
+                title: 'Quang phổ Kali (K - 766.5 nm & 404.4 nm)',
+                text: 'Kali tạo ngọn lửa màu tím hoa cà nhạt, dễ bị che khuất nếu lẫn tạp chất Natri.',
+                core: '#faf5ff',
+                mid: '#c084fc',
+                outer: 'rgba(147, 51, 234, 0.45)'
+            },
+            Cu: {
+                title: 'Quang phổ Đồng (Cu - 510 nm)',
+                text: 'Ion đồng (Cu²⁺) khi đốt trên đèn Bunsen phát ra ánh sáng xanh lục bảo đặc trưng.',
+                core: '#ecfdf5',
+                mid: '#10b981',
+                outer: 'rgba(5, 150, 105, 0.5)'
+            }
+        };
+        let activeFlameMetal = 'Rb';
+
+        function appendLabLog(msg) {
+            const logBox = document.getElementById('lab-log-box');
+            const line = document.createElement('div');
+            line.textContent = `> ${msg}`;
+            logBox.prepend(line);
+        }
+
+        function switchLabTab(tab) {
+            currentLabTab = tab;
+            rbSamples = [];
+            simParticles = [];
+            shockwaves = [];
+
+            const btnWater = document.getElementById('tab-exp-water');
+            const btnFlame = document.getElementById('tab-exp-flame');
+            const ctrlWater = document.getElementById('controls-water');
+            const ctrlFlame = document.getElementById('controls-flame');
+            const descWater = document.getElementById('panel-desc-water');
+            const descFlame = document.getElementById('panel-desc-flame');
+
+            if (tab === 'water') {
+                btnWater.className = 'px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-rb-rose to-rb-crimson text-white shadow-lg shadow-rb-rose/30 transition-all';
+                btnFlame.className = 'px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all';
+                ctrlWater.classList.remove('hidden');
+                ctrlFlame.classList.add('hidden');
+                descWater.classList.remove('hidden');
+                descFlame.classList.add('hidden');
+                document.getElementById('lab-canvas-title').textContent = 'Bể nước cất + Chỉ thị Phenolphthalein';
+                document.getElementById('lab-sensor-badge').textContent = `Nhiệt độ: ${beakerTemp.toFixed(1)} °C • pH: ${beakerPH.toFixed(1)}`;
+                appendLabLog('Chuyển sang thí nghiệm thả Rubidium vào nước.');
+            } else {
+                btnFlame.className = 'px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-rb-rose to-rb-crimson text-white shadow-lg shadow-rb-rose/30 transition-all';
+                btnWater.className = 'px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all';
+                ctrlFlame.classList.remove('hidden');
+                ctrlWater.classList.add('hidden');
+                descFlame.classList.remove('hidden');
+                descWater.classList.add('hidden');
+                document.getElementById('lab-canvas-title').textContent = 'Ngọn lửa đèn Bunsen (~1,500°C)';
+                document.getElementById('lab-sensor-badge').textContent = 'Nhiệt độ ngọn lửa: ~1,500 °C';
+                setBunsenMetal('Rb');
+            }
+        }
+
+        function selectRbMass(mass) {
+            selectedRbMass = mass;
+            document.getElementById('mass-btn-05').className = mass === 0.5
+                ? 'px-3 py-1.5 rounded-lg bg-rb-rose text-white font-mono text-xs font-bold transition-all'
+                : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-mono text-xs font-bold transition-all';
+            document.getElementById('mass-btn-20').className = mass === 2.0
+                ? 'px-3 py-1.5 rounded-lg bg-rb-rose text-white font-mono text-xs font-bold transition-all'
+                : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-mono text-xs font-bold transition-all';
+        }
+
+        function dropRbIntoWater() {
+            const w = labWrapper.clientWidth;
+            const scale = selectedRbMass === 2.0 ? 2.0 : 1.0;
+            rbSamples.push({
+                x: w * (0.28 + Math.random() * 0.44),
+                y: 26,
+                vy: 2.0,
+                vx: (Math.random() - 0.5) * 3.2,
+                radius: 7.5 * scale,
+                scale: scale,
+                hp: 90 * scale,
+                inWater: false
+            });
+            appendLabLog(`Thả mẫu Rubidium (${selectedRbMass.toFixed(1)}g) vào bể nước!`);
+        }
+
+        function resetWaterBeaker() {
+            rbSamples = [];
+            simParticles = [];
+            shockwaves = [];
+            pinkIndicatorAlpha = 0.05;
+            beakerTemp = 25.0;
+            beakerPH = 7.0;
+            document.getElementById('lab-sensor-badge').textContent = 'Nhiệt độ: 25.0 °C • pH: 7.0';
+            appendLabLog('Đã thay nước cất mới và nhỏ Phenolphthalein.');
+        }
+
+        function triggerExplosion(x, y, power) {
+            cameraShake = 11 * power;
+            pinkIndicatorAlpha = Math.min(0.68, pinkIndicatorAlpha + 0.18 * power);
+            beakerTemp = Math.min(98.5, beakerTemp + 14.5 * power);
+            beakerPH = Math.min(14.0, beakerPH + 2.3 * power);
+            document.getElementById('lab-sensor-badge').textContent = `Nhiệt độ: ${beakerTemp.toFixed(1)} °C • pH: ${beakerPH.toFixed(1)}`;
+            appendLabLog(`NỔ! H₂ bốc cháy tạo tia lửa tím hồng, sóng xung kích và RbOH hóa hồng.`);
+
+            shockwaves.push({ x, y, r: 8, maxR: 95 * power, alpha: 0.9 });
+
+            for (let i = 0; i < 40 * power; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 2 + Math.random() * 7.5 * power;
+                simParticles.push({
+                    type: 'spark',
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 2,
+                    alpha: 1,
+                    size: 2.6 + Math.random() * 4,
+                    color: i % 3 === 0 ? '#c084fc' : (i % 2 === 0 ? '#f43f5e' : '#ffffff')
+                });
+            }
+        }
+
+        function setBunsenMetal(metal) {
+            activeFlameMetal = metal;
+            const info = bunsenMetals[metal];
+            document.getElementById('flame-info-title').textContent = info.title;
+            document.getElementById('flame-info-text').textContent = info.text;
+
+            ['Rb', 'Na', 'K', 'Cu'].forEach((m) => {
+                const btn = document.getElementById(`flame-btn-${m}`);
+                if (!btn) return;
+                btn.className = m === metal
+                    ? 'flame-metal-btn px-4 py-2.5 rounded-xl bg-rb-rose text-white font-semibold text-xs sm:text-sm border border-rose-300 shadow-lg shadow-rb-rose/30 transition-all'
+                    : 'flame-metal-btn px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-medium text-xs sm:text-sm border border-white/10 transition-all';
+            });
+
+            appendLabLog(`Đốt mẫu muối ${metal} trên ngọn lửa đèn Bunsen.`);
+        }
+
+        function resizeLabCanvas() {
+            const rect = labWrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            labCanvas.width = rect.width * dpr;
+            labCanvas.height = rect.height * dpr;
+            labCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function renderLabSimulation() {
+            const w = labWrapper.clientWidth;
+            const h = labWrapper.clientHeight;
+
+            labCtx.save();
+            if (cameraShake > 0.2) {
+                labCtx.translate((Math.random() - 0.5) * cameraShake, (Math.random() - 0.5) * cameraShake);
+                cameraShake *= 0.88;
+            }
+
+            labCtx.clearRect(0, 0, w, h);
+
+            if (currentLabTab === 'water') {
+                const waterY = h * 0.44;
+                const boxLeft = w * 0.1;
+                const boxWidth = w * 0.8;
+                const boxBottom = h * 0.92;
+
+                // Bể thủy tinh
+                labCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+                labCtx.lineWidth = 2;
+                labCtx.strokeRect(boxLeft, h * 0.18, boxWidth, boxBottom - h * 0.18);
+
+                // Nước + Phenolphthalein chuyển hồng cánh sen
+                const grad = labCtx.createLinearGradient(0, waterY, 0, boxBottom);
+                grad.addColorStop(0, `rgba(244, 63, 94, ${pinkIndicatorAlpha})`);
+                grad.addColorStop(1, `rgba(225, 29, 72, ${pinkIndicatorAlpha + 0.18})`);
+                labCtx.fillStyle = grad;
+                labCtx.fillRect(boxLeft + 1, waterY, boxWidth - 2, boxBottom - waterY - 1);
+
+                // Mặt thoáng nước
+                labCtx.beginPath();
+                labCtx.moveTo(boxLeft, waterY);
+                labCtx.lineTo(boxLeft + boxWidth, waterY);
+                labCtx.strokeStyle = 'rgba(253, 164, 175, 0.55)';
+                labCtx.stroke();
+
+                // Vẽ sóng xung kích
+                for (let i = shockwaves.length - 1; i >= 0; i--) {
+                    const sw = shockwaves[i];
+                    sw.r += 3.5;
+                    sw.alpha -= 0.025;
+                    if (sw.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+                    labCtx.beginPath();
+                    labCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+                    labCtx.strokeStyle = `rgba(253, 164, 175, ${sw.alpha})`;
+                    labCtx.lineWidth = 2.2;
+                    labCtx.stroke();
+                }
+
+                // Cập nhật các mẫu Rb
+                for (let i = rbSamples.length - 1; i >= 0; i--) {
+                    const s = rbSamples[i];
+                    if (!s.inWater) {
+                        s.vy += 0.36;
+                        s.y += s.vy;
+                        if (s.y >= waterY) {
+                            s.y = waterY;
+                            s.inWater = true;
+                            triggerExplosion(s.x, s.y, s.scale * 0.55);
+                        }
+                    } else {
+                        s.vx += (Math.random() - 0.5) * 2.8;
+                        s.vx = Math.max(-7.5, Math.min(7.5, s.vx));
+                        s.x += s.vx;
+
+                        if (s.x < boxLeft + 14) { s.x = boxLeft + 14; s.vx *= -1; }
+                        if (s.x > boxLeft + boxWidth - 14) { s.x = boxLeft + boxWidth - 14; s.vx *= -1; }
+
+                        s.hp -= 1.35;
+                        s.radius = Math.max(2, (s.hp / (90 * s.scale)) * (7.5 * s.scale));
+
+                        // Tia lửa tím hồng & bọt khí H2
+                        for (let k = 0; k < 5 * s.scale; k++) {
+                            const ang = -Math.PI * Math.random();
+                            const spd = 1.8 + Math.random() * 4.5 * s.scale;
+                            simParticles.push({
+                                type: 'spark',
+                                x: s.x, y: s.y,
+                                vx: Math.cos(ang) * spd,
+                                vy: Math.sin(ang) * spd - 1.2,
+                                alpha: 1,
+                                size: 2.2 + Math.random() * 3,
+                                color: Math.random() > 0.35 ? '#f43f5e' : '#c084fc'
+                            });
+                        }
+                        simParticles.push({
+                            type: 'bubble',
+                            x: s.x + (Math.random() - 0.5) * 18,
+                            y: s.y - 3,
+                            vx: (Math.random() - 0.5) * 1.1,
+                            vy: -1.1 - Math.random() * 1.8,
+                            alpha: 0.55,
+                            size: 8 + Math.random() * 11
+                        });
+
+                        if (s.hp <= 0) {
+                            triggerExplosion(s.x, s.y, s.scale);
+                            rbSamples.splice(i, 1);
+                            continue;
+                        }
+                    }
+
+                    labCtx.beginPath();
+                    labCtx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                    labCtx.fillStyle = '#ffffff';
+                    labCtx.shadowColor = '#f43f5e';
+                    labCtx.shadowBlur = 16;
+                    labCtx.fill();
+                    labCtx.shadowBlur = 0;
+                }
+
+                // Vẽ tia lửa & khói H2
+                for (let i = simParticles.length - 1; i >= 0; i--) {
+                    const p = simParticles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.type === 'spark') {
+                        p.vy += 0.14;
+                        p.alpha -= 0.025;
+                        if (p.alpha <= 0) { simParticles.splice(i, 1); continue; }
+                        labCtx.globalAlpha = p.alpha;
+                        labCtx.fillStyle = p.color;
+                        labCtx.beginPath();
+                        labCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        labCtx.fill();
+                    } else {
+                        p.alpha -= 0.013;
+                        p.size += 0.3;
+                        if (p.alpha <= 0) { simParticles.splice(i, 1); continue; }
+                        labCtx.globalAlpha = p.alpha;
+                        labCtx.fillStyle = 'rgba(248, 250, 252, 0.32)';
+                        labCtx.beginPath();
+                        labCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        labCtx.fill();
+                    }
+                    labCtx.globalAlpha = 1;
+                }
+
+            } else {
+                // CHẾ ĐỘ NGỌN LỬA BUNSEN
+                const cx = w / 2;
+                const nozzleY = h * 0.78;
+                const f = bunsenMetals[activeFlameMetal];
+
+                labCtx.fillStyle = '#334155';
+                labCtx.fillRect(cx - 14, nozzleY, 28, h - nozzleY);
+                labCtx.fillStyle = '#1e293b';
+                labCtx.fillRect(cx - 48, h - 16, 96, 16);
+
+                for (let i = 0; i < 6; i++) {
+                    simParticles.push({
+                        x: cx + (Math.random() - 0.5) * 16,
+                        y: nozzleY,
+                        vx: (Math.random() - 0.5) * 0.85,
+                        vy: -2.8 - Math.random() * 3.2,
+                        size: 16 + Math.random() * 14,
+                        life: 1
+                    });
+                }
+
+                const halo = labCtx.createRadialGradient(cx, nozzleY - 85, 10, cx, nozzleY - 85, 165);
+                halo.addColorStop(0, f.outer);
+                halo.addColorStop(1, 'rgba(4, 3, 8, 0)');
+                labCtx.fillStyle = halo;
+                labCtx.beginPath();
+                labCtx.arc(cx, nozzleY - 85, 165, 0, Math.PI * 2);
+                labCtx.fill();
+
+                for (let i = simParticles.length - 1; i >= 0; i--) {
+                    const p = simParticles[i];
+                    p.x += p.vx + Math.sin(p.y * 0.05) * 0.35;
+                    p.y += p.vy;
+                    p.life -= 0.022;
+                    p.size *= 0.975;
+
+                    if (p.life <= 0) { simParticles.splice(i, 1); continue; }
+
+                    labCtx.globalAlpha = p.life;
+                    labCtx.fillStyle = p.life > 0.72 ? f.core : (p.life > 0.36 ? f.mid : f.outer);
+                    labCtx.beginPath();
+                    labCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    labCtx.fill();
+                }
+                labCtx.globalAlpha = 1;
+
+                // Que bạch kim đưa muối vào ngọn lửa
+                labCtx.strokeStyle = '#94a3b8';
+                labCtx.lineWidth = 3;
+                labCtx.beginPath();
+                labCtx.moveTo(w * 0.84, nozzleY - 28);
+                labCtx.lineTo(cx + 8, nozzleY - 54);
+                labCtx.stroke();
+
+                labCtx.fillStyle = '#ffffff';
+                labCtx.beginPath();
+                labCtx.arc(cx + 6, nozzleY - 54, 4.8, 0, Math.PI * 2);
+                labCtx.fill();
+            }
+
+            labCtx.restore();
+            requestAnimationFrame(renderLabSimulation);
+        }
+
+        /* =========================================================================
+           5. MINI-QUIZ KIỂM TRA NHANH (5 CÂU HỎI VỀ RUBIDIUM & SỐ 37)
+           ========================================================================= */
+        const quizData = [
+            {
+                q: 'Số hiệu nguyên tử Z = 37 của Rubidium cho biết điều gì về cấu tạo nguyên tử của nó?',
+                options: [
+                    'Có 37 proton trong hạt nhân và 37 electron ở các lớp vỏ',
+                    'Có 37 neutron trong hạt nhân',
+                    'Có 37 lớp vỏ electron',
+                    'Nóng chảy ở đúng 37 °C'
+                ],
+                answer: 0,
+                explain: 'Chính xác! Số hiệu nguyên tử Z = 37 bằng số hạt proton (+37) trong hạt nhân và bằng tổng số 37 electron quay quanh hạt nhân ở trạng thái trung hòa.'
+            },
+            {
+                q: '37 electron của nguyên tử Rubidium được phân bố trên 5 lớp vỏ như thế nào?',
+                options: [
+                    '2 - 8 - 18 - 9',
+                    '2 - 8 - 18 - 8 - 1',
+                    '2 - 8 - 8 - 18 - 1',
+                    '2 - 18 - 8 - 8 - 1'
+                ],
+                answer: 1,
+                explain: 'Chuẩn xác! 36 electron đầu tiên xếp thành cấu hình bền vững của khí hiếm Krypton (2 - 8 - 18 - 8), còn electron thứ 37 nằm đơn độc ở phân lớp 5s¹.'
+            },
+            {
+                q: 'Vì sao tên gọi Rubidium bắt nguồn từ từ tiếng Latinh "rubidus" (đỏ sẫm)?',
+                options: [
+                    'Vì kim loại Rubidium ở thể rắn có màu đỏ như đồng',
+                    'Vì Bunsen và Kirchhoff phát hiện hai vạch quang phổ phát xạ đỏ sẫm (780 nm & 795 nm) đặc trưng',
+                    'Vì quặng lepidolite luôn có màu đỏ rực',
+                    'Vì phản ứng với oxi tạo oxit màu đỏ tươi'
+                ],
+                answer: 1,
+                explain: 'Tuyệt vời! Năm 1861, Robert Bunsen và Gustav Kirchhoff phát hiện hai vạch quang phổ đỏ sẫm chưa từng thấy khi đốt mẫu khoáng chất trên đèn Bunsen và đặt tên nguyên tố là Rubidium.'
+            },
+            {
+                q: 'Hiện tượng gì xảy ra khi thả mẫu Rubidium vào nước có nhỏ sẵn chất chỉ thị Phenolphthalein?',
+                options: [
+                    'Phản ứng nổ dữ dội, khí H₂ bốc cháy với tia lửa tím hồng và nước hóa hồng cánh sen',
+                    'Kim loại chìm xuống đáy và không phản ứng',
+                    'Dung dịch chuyển sang màu xanh lam đậm',
+                    'Tạo kết tủa trắng không tan trong nước'
+                ],
+                answer: 0,
+                explain: 'Đúng vậy! Phản ứng 2Rb + 2H₂O → 2RbOH + H₂↑ tỏa nhiệt cực mạnh làm cháy H₂ với sắc tím hồng, đồng thời dung dịch kiềm mạnh RbOH làm Phenolphthalein hóa hồng cánh sen.'
+            },
+            {
+                q: 'Đồng vị Rubidium-87 được ứng dụng quan trọng trong lĩnh vực công nghệ cao nào?',
+                options: [
+                    'Chế tạo đồng hồ nguyên tử trên vệ tinh GPS và mạng viễn thông 5G',
+                    'Làm nhiên liệu chính cho lò phản ứng nhiệt hạch',
+                    'Sản xuất vỏ máy bay siêu thanh',
+                    'Làm chất xúc tác tổng hợp amoniac'
+                ],
+                answer: 0,
+                explain: 'Xuất sắc! Dao động siêu tinh tế của nguyên tử ⁸⁷Rb ở tần số 6.83468 GHz giúp chế tạo đồng hồ nguyên tử nhỏ gọn, độ chính xác cực cao cho hệ thống định vị vệ tinh GPS.'
+            }
+        ];
+
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function renderQuizQuestion() {
+            const item = quizData[quizIndex];
+            quizAnswered = false;
+
+            document.getElementById('quiz-progress-pill').textContent = `Câu ${quizIndex + 1} / ${quizData.length}`;
+            document.getElementById('quiz-question-title').textContent = item.q;
+            document.getElementById('quiz-feedback-panel').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsList = document.getElementById('quiz-options-list');
+            optionsList.innerHTML = '';
+
+            item.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-2xl bg-white/5 hover:bg-rb-rose/15 border border-white/10 text-slate-200 text-sm sm:text-base transition-all flex items-center gap-3.5';
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center font-mono text-xs font-bold shrink-0">
+                        ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span>${optText}</span>
+                `;
+                btn.onclick = () => submitQuizAnswer(idx, btn);
+                optionsList.appendChild(btn);
+            });
+        }
+
+        function submitQuizAnswer(selectedIdx, btnEl) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const item = quizData[quizIndex];
+            const allBtns = document.getElementById('quiz-options-list').children;
+            const feedback = document.getElementById('quiz-feedback-panel');
+
+            if (selectedIdx === item.answer) {
+                quizScore++;
+                btnEl.className = 'w-full text-left p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-sm sm:text-base flex items-center gap-3.5';
+                feedback.className = 'p-4 rounded-2xl text-sm leading-relaxed bg-emerald-950/70 border border-emerald-500/40 text-emerald-200';
+                feedback.textContent = item.explain;
+            } else {
+                btnEl.className = 'w-full text-left p-4 rounded-2xl bg-rose-500/20 border border-rose-500 text-rose-200 text-sm sm:text-base flex items-center gap-3.5';
+                allBtns[item.answer].className = 'w-full text-left p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-sm sm:text-base flex items-center gap-3.5';
+                feedback.className = 'p-4 rounded-2xl text-sm leading-relaxed bg-rose-950/70 border border-rose-500/40 text-rose-200';
+                feedback.textContent = `Chưa chính xác. ${item.explain}`;
+            }
+
+            document.getElementById('quiz-score-counter').textContent = `Điểm hiện tại: ${quizScore} / ${quizData.length}`;
+            feedback.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = quizIndex < quizData.length - 1 ? 'Câu tiếp theo →' : 'Xem kết quả tổng kết';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function goNextQuiz() {
+            quizIndex++;
+            if (quizIndex < quizData.length) {
+                renderQuizQuestion();
+            } else {
+                document.getElementById('quiz-active-view').classList.add('hidden');
+                document.getElementById('quiz-result-view').classList.remove('hidden');
+                document.getElementById('quiz-total-score').textContent = `${quizScore}/${quizData.length}`;
+
+                const heading = document.getElementById('quiz-result-heading');
+                const desc = document.getElementById('quiz-result-desc');
+                if (quizScore === 5) {
+                    heading.textContent = 'Xuất sắc! Chuyên gia nguyên tố số 37!';
+                    desc.textContent = 'Bạn đã chinh phục trọn vẹn 5/5 câu hỏi về Rubidium (Z = 37).';
+                } else if (quizScore >= 3) {
+                    heading.textContent = 'Rất ấn tượng! Nền tảng hóa học vững vàng!';
+                    desc.textContent = 'Bạn đã nắm vững các đặc tính cốt lõi của kim loại kiềm Rubidium.';
+                } else {
+                    heading.textContent = 'Hoàn thành bài kiểm tra!';
+                    desc.textContent = 'Hãy tương tác thêm với mô hình 3D và phòng thí nghiệm ảo phía trên rồi thử sức lại nhé.';
+                }
+            }
+        }
+
+        function restartQuiz() {
+            quizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score-counter').textContent = `Điểm hiện tại: 0 / ${quizData.length}`;
+            document.getElementById('quiz-result-view').classList.add('hidden');
+            document.getElementById('quiz-active-view').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        /* =========================================================================
+           6. KHỞI CHẠY TOÀN BỘ ỨNG DỤNG KHI TẢI TRANG
+           ========================================================================= */
+        window.addEventListener('resize', () => {
+            resizeThreeJSAtom();
+            resizeLabCanvas();
+        });
+
+        window.onload = function () {
+            initThreeJSAtom();
+            resizeLabCanvas();
+            renderLabSimulation();
+            renderQuizQuestion();
+        };
+    </script>
+</body>
+</html>
